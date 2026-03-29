@@ -1,0 +1,29 @@
+version: '3.8'
+
+# docker-compose.yml — OpenClaw GCP Deployment
+# Jalankan: docker compose up -d
+# Stop:     docker compose down
+# Logs:     docker compose logs -f
+
+services:
+  openclaw:
+    image: openclaw/openclaw:latest   # ganti dengan image yang benar
+    container_name: openclaw
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    volumes:
+      - openclaw_data:/app/data
+      - ./config:/app/config:ro
+    environment:
+      - NODE_ENV=production
+      - PORT=3000
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:3000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+volumes:
+  openclaw_data:
+    driver: local
